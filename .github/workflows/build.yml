@@ -25,9 +25,17 @@ jobs:
 
       - name: Build Debug APK
         run: |
-          GRADLE_FILE=$(find project_dir -name "gradlew" | head -n 1)
-          PROJECT_ROOT=$(dirname "$GRADLE_FILE")
+          BUILD_FILE=$(find project_dir -name "settings.gradle*" | head -n 1)
+          if [ -z "$BUILD_FILE" ]; then
+            BUILD_FILE=$(find project_dir -name "build.gradle*" | head -n 1)
+          fi
+          PROJECT_ROOT=$(dirname "$BUILD_FILE")
           cd "$PROJECT_ROOT"
+          
+          if [ ! -f "./gradlew" ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+          
           chmod +x gradlew
           ./gradlew assembleDebug
 
